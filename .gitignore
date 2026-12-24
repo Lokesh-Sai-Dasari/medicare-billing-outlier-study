@@ -1,0 +1,12 @@
+# Downloaded source data and every run output stay local.
+# out/ holds the outlier report, the only file with provider identifiers.
+data/
+out/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.duckdb
+*.duckdb.wal
+*.part
+.ipynb_checkpoints/

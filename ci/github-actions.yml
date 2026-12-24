@@ -1,0 +1,33 @@
+# Continuous integration for this project.
+# It is kept here, outside .github/workflows/, so it does not run until wanted.
+# To enable it:  mkdir -p .github/workflows && cp ci/github-actions.yml .github/workflows/ci.yml
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Unit tests (no network needed)
+        run: python -m pytest -q
+      - name: Smoke run (downloads one state of public data)
+        # Depends on two public government servers being reachable, so a
+        # failure here is reported without failing the whole job.
+        continue-on-error: true
+        run: python run.py --smoke
+      - name: Check that no data or output file is tracked
+        run: |
+          if git ls-files | grep -E '^(data|out)/'; then
+            echo "data/ and out/ must not be committed" && exit 1
+          fi
